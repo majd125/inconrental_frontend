@@ -31,16 +31,17 @@ export default function ProfilePage() {
             router.push('/login');
         }
         if (user) {
+            const u = user as any;
             setFormData(prev => ({
                 ...prev,
-                name: user.name || '',
-                email: user.email || '',
-                telephone: user.telephone || '',
-                adresse: user.adresse || '',
-                ville: user.ville || '',
-                numero_permis: user.numero_permis || '',
-                cin: user.cin || '',
-                date_naissance: user.date_naissance ? new Date(user.date_naissance).toISOString().split('T')[0] : ''
+                name: u.name || '',
+                email: u.email || '',
+                telephone: u.telephone || '',
+                adresse: u.adresse || '',
+                ville: u.ville || '',
+                numero_permis: u.numero_permis || '',
+                cin: u.cin || '',
+                date_naissance: u.date_naissance ? new Date(u.date_naissance).toISOString().split('T')[0] : ''
             }));
         }
     }, [user, authLoading, router]);

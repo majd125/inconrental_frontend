@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authService } from '@/lib/auth';
 import { useAuth } from '@/context/AuthContext';
 
-export default function Login() {
+function LoginContent() {
     const router = useRouter();
     const { login } = useAuth();
     const searchParams = useSearchParams();
@@ -42,15 +42,18 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col justify-center items-center px-4 py-12">
-            <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl border border-gray-200 backdrop-blur-xl">
+        <div className="min-h-screen bg-brand-velvet relative flex flex-col justify-center items-center px-4 py-12 overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-violet/20 via-brand-velvet to-brand-velvet"></div>
+            <div className="max-w-md w-full space-y-8 bg-white/5 backdrop-blur-2xl p-10 rounded-3xl border border-white/10 shadow-2xl relative z-10">
                 <div className="text-center">
-                    <Link href="/" className="flex items-center justify-center gap-3 mb-8">
-                        <span className="material-symbols-outlined text-4xl text-black">rocket_launch</span>
-                        <h1 className="text-2xl font-black tracking-[-0.05em] text-black">ICON<span className="text-gray-400">RENTAL</span></h1>
+                    <Link href="/" className="flex items-center justify-center gap-3 mb-8 group">
+                        <div className="bg-gradient-to-br from-brand-violet to-brand-cyan text-white p-2 rounded-xl flex items-center justify-center shadow-lg shadow-brand-violet/20 group-hover:scale-105 transition-transform">
+                            <span className="material-symbols-outlined text-3xl">rocket_launch</span>
+                        </div>
+                        <h1 className="text-2xl font-black tracking-tighter text-white">ICON<span className="text-gradient-violet">RENTAL</span></h1>
                     </Link>
-                    <h2 className="text-3xl font-black text-gray-900 tracking-tight">Bon Retour</h2>
-                    <p className="mt-2 text-sm text-gray-500 font-medium">Accédez à votre tableau de bord exclusif</p>
+                    <h2 className="text-3xl font-black text-white tracking-tight">Bon Retour</h2>
+                    <p className="mt-2 text-sm text-gray-400 font-medium">Accédez à votre tableau de bord exclusif</p>
                 </div>
 
                 <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
@@ -67,22 +70,22 @@ export default function Login() {
 
                     <div className="space-y-5">
                         <div className="space-y-2">
-                            <label className="text-[11px] font-black text-gray-900 uppercase tracking-widest ml-1">Adresse Email</label>
+                            <label className="text-[11px] font-bold text-gray-300 uppercase tracking-widest ml-1">Adresse Email</label>
                             <input
                                 type="email"
                                 required
-                                className="w-full bg-white border border-gray-300 rounded-xl px-4 h-12 text-gray-900 font-bold focus:ring-1 focus:ring-black focus:border-black outline-none transition-all placeholder:text-gray-400 shadow-sm"
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 h-12 text-white font-bold focus:ring-1 focus:ring-brand-violet focus:border-brand-violet outline-none transition-all placeholder:text-gray-500 shadow-sm input-focus-glow"
                                 placeholder="john@example.com"
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[11px] font-black text-gray-900 uppercase tracking-widest ml-1">Mot de passe</label>
+                            <label className="text-[11px] font-bold text-gray-300 uppercase tracking-widest ml-1">Mot de passe</label>
                             <input
                                 type="password"
                                 required
-                                className="w-full bg-white border border-gray-300 rounded-xl px-4 h-12 text-gray-900 font-bold focus:ring-1 focus:ring-black focus:border-black outline-none transition-all placeholder:text-gray-400 shadow-sm"
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 h-12 text-white font-bold focus:ring-1 focus:ring-brand-violet focus:border-brand-violet outline-none transition-all placeholder:text-gray-500 shadow-sm input-focus-glow"
                                 placeholder="••••••••"
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -96,15 +99,15 @@ export default function Login() {
                                 id="remember-me"
                                 name="remember-me"
                                 type="checkbox"
-                                className="h-4 w-4 text-black focus:ring-black border-gray-200 rounded bg-gray-50"
+                                className="h-4 w-4 text-brand-violet focus:ring-brand-violet border-white/10 rounded bg-white/5"
                             />
-                            <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-500">
+                            <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-400">
                                 Se souvenir de moi
                             </label>
                         </div>
 
                         <div className="text-sm">
-                            <a href="#" className="font-medium text-black hover:underline">
+                            <a href="#" className="font-bold text-brand-violet hover:text-brand-violet-light transition-colors">
                                 Mot de passe oublié ?
                             </a>
                         </div>
@@ -115,7 +118,7 @@ export default function Login() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`w-full h-14 bg-black hover:bg-black/90 text-white font-black text-xs uppercase tracking-[0.2em] rounded-2xl transition-all shadow-2xl shadow-black/20 flex items-center justify-center gap-3 group active:scale-95 ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
+                            className={`w-full h-14 bg-gradient-to-r from-brand-violet to-brand-cyan hover:shadow-lg hover:shadow-brand-violet/25 text-white font-black text-xs uppercase tracking-[0.2em] rounded-2xl transition-all flex items-center justify-center gap-3 group active:scale-95 ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                             {loading ? (
                                 <>
@@ -133,13 +136,25 @@ export default function Login() {
                     </div>
 
                     <div className="text-center text-sm">
-                        <span className="text-gray-500">Vous n'avez pas de compte ? </span>
-                        <Link href="/signup" className="text-black font-bold hover:underline">
+                        <span className="text-gray-400">Vous n'avez pas de compte ? </span>
+                        <Link href="/signup" className="text-brand-violet font-bold hover:text-brand-violet-light transition-colors">
                             S'inscrire
                         </Link>
                     </div>
                 </form>
             </div>
         </div>
+    );
+}
+
+export default function Login() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-brand-velvet flex items-center justify-center">
+                <div className="animate-spin h-8 w-8 border-4 border-brand-violet border-t-transparent rounded-full"></div>
+            </div>
+        }>
+            <LoginContent />
+        </Suspense>
     );
 }

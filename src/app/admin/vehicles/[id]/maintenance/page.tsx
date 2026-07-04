@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -34,7 +34,7 @@ interface Vehicle {
     immatriculation: string;
 }
 
-export default function VehicleMaintenances() {
+function VehicleMaintenancesContent() {
     const router = useRouter();
     const { id } = useParams();
     const { user, loading: authLoading } = useAuth();
@@ -632,5 +632,17 @@ export default function VehicleMaintenances() {
                 </div>
             </div>
         </div>
+    );
+}
+
+export default function VehicleMaintenances() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <div className="animate-spin h-8 w-8 border-4 border-black border-t-transparent rounded-full"></div>
+            </div>
+        }>
+            <VehicleMaintenancesContent />
+        </Suspense>
     );
 }

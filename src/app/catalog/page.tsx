@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { API_URL } from '@/lib/auth';
 import Link from 'next/link';
@@ -78,7 +78,7 @@ function FilterDropdown({
                 onClick={() => setOpen((p) => !p)}
                 className={`flex h-11 items-center justify-center gap-2 rounded-xl px-4 transition-all border
                     ${active
-                        ? 'bg-black text-white border-black ring-4 ring-black/5'
+                        ? 'bg-gradient-to-r from-brand-violet to-brand-cyan text-white border-transparent ring-4 ring-brand-violet/20'
                         : 'bg-white hover:bg-gray-50 border-gray-200 text-gray-900 shadow-sm'
                     }`}
             >
@@ -98,8 +98,8 @@ function FilterDropdown({
                             onClick={() => { onChange(opt); setOpen(false); }}
                             className={`w-full text-left px-4 py-3 text-sm font-medium transition-colors
                                 ${opt === value
-                                    ? 'bg-gray-50 text-black font-bold'
-                                    : 'text-gray-600 hover:bg-gray-50 hover:text-black'
+                                    ? 'bg-brand-violet/5 text-brand-violet font-bold'
+                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                                 }`}
                         >
                             {opt}
@@ -114,7 +114,7 @@ function FilterDropdown({
 import { useNotification } from '@/context/NotificationContext';
 
 // ── main page ─────────────────────────────────────────────────────────────────
-export default function Catalog() {
+function CatalogContent() {
     const { user } = useAuth();
     const router = useRouter();
     const { showNotification } = useNotification();
@@ -391,7 +391,7 @@ export default function Catalog() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div className="flex flex-col gap-2">
                     <h1 className="text-gray-900 text-4xl md:text-5xl font-black leading-tight tracking-tighter">
-                        Collection <span className="text-black">Exquise</span>
+                        Collection <span className="text-gradient-violet">Exquise</span>
                     </h1>
                     <p className="text-gray-500 text-base md:text-lg max-w-2xl font-medium">
                         Une sélection soignée de véhicules premium alliant luxe, confort et performances.
@@ -401,7 +401,7 @@ export default function Catalog() {
                 {user?.is_admin && (
                     <Link 
                         href="/admin/add-car" 
-                        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-black text-white px-8 transition-all shadow-lg shadow-primary/30 hover:scale-105 active:scale-95 whitespace-nowrap"
+                        className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-violet to-brand-cyan text-white px-8 transition-all shadow-lg shadow-brand-violet/25 hover:scale-105 active:scale-95 whitespace-nowrap"
                     >
                         <span className="material-symbols-outlined text-xl">add_circle</span>
                         <p className="font-extrabold tracking-tight">AJOUTER UNE VOITURE</p>
@@ -437,8 +437,8 @@ export default function Catalog() {
                             onClick={() => setActiveTab(tab)}
                             className={`border-b-2 pb-4 font-bold text-sm tracking-wide transition-all ${
                                 activeTab === tab
-                                    ? 'border-black text-black'
-                                    : 'border-transparent text-gray-500 hover:text-slate-900 dark:hover:text-slate-100'
+                                    ? 'border-brand-violet text-brand-violet'
+                                    : 'border-transparent text-gray-500 hover:text-gray-900'
                             }`}
                         >
                             {tab.toUpperCase()}
@@ -468,12 +468,12 @@ export default function Catalog() {
                         <div
                             key={vehicle.id}
                             onClick={() => setSelectedVehicle(vehicle)}
-                            className="group flex flex-col bg-white rounded-xl overflow-hidden border border-gray-200 hover:border-black/10 transition-all cursor-pointer shadow-sm hover:shadow-lg hover:-translate-y-1"
+                            className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-brand-violet/20 transition-all cursor-pointer premium-hover relative car-card"
                         >
-                            <div className="relative overflow-hidden aspect-[16/9]">
-                                <div className="w-full h-full bg-center bg-cover transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url(${vehicle.image_url || 'https://via.placeholder.com/800x450?text=No+Image'})` }}></div>
+                            <div className="relative overflow-hidden aspect-[16/9] bg-gray-50">
+                                <div className="w-full h-full bg-center bg-cover transition-transform duration-700 group-hover:scale-105 car-image" style={{ backgroundImage: `url(${vehicle.image_url || 'https://via.placeholder.com/800x450?text=No+Image'})` }}></div>
                                 <div className="absolute top-4 right-4">
-                                    <div className={`text-[10px] font-black px-3 py-1 rounded shadow-sm ${vehicle.statut === 'disponible' ? 'bg-white text-black' : 'bg-red-500 text-white'}`}>
+                                    <div className={`text-[10px] font-black px-4 py-2 rounded-xl shadow-lg backdrop-blur-md ${vehicle.statut === 'disponible' ? 'bg-white/90 text-gray-900' : 'bg-red-500/90 text-white'}`}>
                                         {vehicle.statut === 'disponible' ? 'Disponible' : 'Réservé'}
                                     </div>
                                 </div>
@@ -481,24 +481,24 @@ export default function Catalog() {
                             <div className="p-6 flex flex-col gap-4">
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <h3 className="text-gray-900 text-xl font-bold tracking-tight">{vehicle.marque} {vehicle.modele}</h3>
-                                        <div className="flex gap-2 items-center mt-1.5">
-                                            <span className="text-gray-500 font-bold text-[11px] uppercase tracking-wider px-2 py-0.5 bg-gray-50 border border-gray-200 rounded-md">{vehicle.categorie}</span>
-                                            {vehicle.active_promotion_percent > 0 && (
-                                                <span className="bg-black text-white text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-widest">-{vehicle.active_promotion_percent}% PROMO</span>
+                                        <h3 className="text-gray-900 text-2xl font-black tracking-tight">{vehicle.marque} {vehicle.modele}</h3>
+                                        <div className="flex gap-2 items-center mt-2">
+                                            <span className="text-brand-violet font-bold text-[11px] uppercase tracking-widest px-3 py-1 bg-brand-violet/5 border border-brand-violet/10 rounded-lg">{vehicle.categorie}</span>
+                                            {(vehicle.active_promotion_percent || 0) > 0 && (
+                                                <span className="bg-gradient-to-r from-brand-violet to-brand-cyan text-white text-[10px] font-black px-3 py-1 rounded-lg uppercase tracking-widest">-{vehicle.active_promotion_percent}% PROMO</span>
                                             )}
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        {vehicle.active_promotion_percent > 0 ? (
+                                        {(vehicle.active_promotion_percent || 0) > 0 ? (
                                             <>
                                                 <p className="text-gray-400 text-xs font-bold line-through">{Math.round(parseFloat(vehicle.prix_base))} TND</p>
-                                                <p className="text-black text-2xl font-black tracking-tighter">{Math.round(vehicle.prix_final || 0)} TND</p>
+                                                <p className="text-transparent bg-clip-text bg-gradient-to-r from-brand-violet to-brand-cyan text-2xl font-black tracking-tighter">{Math.round(vehicle.prix_final || 0)} TND</p>
                                             </>
                                         ) : (
-                                            <p className="text-black text-2xl font-black tracking-tighter">{Math.round(parseFloat(vehicle.prix_base))} TND</p>
+                                            <p className="text-gray-900 text-2xl font-black tracking-tighter">{Math.round(parseFloat(vehicle.prix_base))} TND</p>
                                         )}
-                                        <p className="text-gray-400 text-[10px] font-black uppercase tracking-widest">/ Jour</p>
+                                        <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest mt-0.5">/ Jour</p>
                                     </div>
                                 </div>
                             </div>
@@ -510,14 +510,14 @@ export default function Catalog() {
             {/* Modal */}
             {selectedVehicle && (
                 <div
-                    className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md"
+                    className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-brand-velvet/60 backdrop-blur-xl"
                     onClick={() => {
                         setSelectedVehicle(null);
                         setModalStep('vehicle');
                     }}
                 >
                     <div
-                        className="relative w-full max-w-xl bg-white rounded-2xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto custom-scrollbar"
+                        className="relative w-full max-w-xl bg-white rounded-3xl overflow-hidden shadow-2xl shadow-brand-violet/20 border border-white/50 animate-in fade-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto custom-scrollbar"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {modalStep === 'vehicle' ? (
@@ -532,7 +532,7 @@ export default function Catalog() {
                                     <div className="absolute bottom-8 left-8 right-8 text-white">
                                         <div className="flex items-center gap-3 mb-2">
                                             <span className="text-[10px] font-black px-3 py-1 bg-white text-black rounded-full uppercase tracking-widest">{selectedVehicle.categorie}</span>
-                                            {selectedVehicle.active_promotion_percent > 0 && (
+                                            {(selectedVehicle.active_promotion_percent || 0) > 0 && (
                                                 <span className="text-[10px] font-black px-3 py-1 bg-black text-white rounded-full border border-white/20 uppercase tracking-widest">Offre Spéciale</span>
                                             )}
                                         </div>
@@ -564,13 +564,13 @@ export default function Catalog() {
                                         <div>
                                             <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Tarif Journalier</p>
                                             <div className="flex items-baseline gap-1.5">
-                                                <span className="text-2xl font-black text-black tracking-tighter">{Math.round(selectedVehicle.prix_final || parseFloat(selectedVehicle.prix_base))} TND</span>
-                                                <span className="text-gray-400 font-medium text-xs">/ jour</span>
+                                                <span className="text-3xl font-black text-gray-900 tracking-tighter">{Math.round(selectedVehicle.prix_final || parseFloat(selectedVehicle.prix_base))} TND</span>
+                                                <span className="text-gray-400 font-bold text-xs">/ jour</span>
                                             </div>
                                         </div>
                                         <button 
                                             onClick={handleActionClick} 
-                                            className="flex-1 py-3.5 bg-black text-white text-sm font-bold rounded-2xl shadow-xl hover:shadow-black/20 hover:-translate-y-1 active:translate-y-0 transition-all flex items-center justify-center gap-2"
+                                            className="flex-1 py-4 bg-gradient-to-r from-brand-violet to-brand-cyan text-white text-sm font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-brand-violet/25 hover:shadow-brand-violet/40 hover:-translate-y-1 active:translate-y-0 transition-all flex items-center justify-center gap-2"
                                         >
                                             {!user ? "Connectez-vous pour Réserver" : "Initialiser la Réservation"}
                                             <span className="material-symbols-outlined text-lg">trending_flat</span>
@@ -597,7 +597,7 @@ export default function Catalog() {
                                             <select 
                                                 value={localSearchData.lieu_depart}
                                                 onChange={(e) => setLocalSearchData({...localSearchData, lieu_depart: e.target.value})}
-                                                className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold text-gray-900 focus:border-black transition-all outline-none appearance-none"
+                                                className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold text-gray-900 focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all outline-none appearance-none input-focus-glow"
                                             >
                                                 {LOCATIONS.map(loc => <option key={loc} value={loc}>{loc}</option>)}
                                             </select>
@@ -607,7 +607,7 @@ export default function Catalog() {
                                             <select 
                                                 value={localSearchData.lieu_arrivee}
                                                 onChange={(e) => setLocalSearchData({...localSearchData, lieu_arrivee: e.target.value})}
-                                                className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold text-gray-900 focus:border-black transition-all outline-none appearance-none"
+                                                className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold text-gray-900 focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all outline-none appearance-none input-focus-glow"
                                             >
                                                 {LOCATIONS.map(loc => <option key={loc} value={loc}>{loc}</option>)}
                                             </select>
@@ -618,12 +618,12 @@ export default function Catalog() {
                                         <div className="space-y-4 p-4 bg-gray-50 border border-gray-200 rounded-2xl">
                                             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Informations Personnelles (Visiteur)</p>
                                             <div className="grid grid-cols-2 gap-4">
-                                                <input type="text" placeholder="Nom Complet" required value={localSearchData.name} onChange={(e) => setLocalSearchData({...localSearchData, name: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-black" />
-                                                <input type="email" placeholder="Adresse Email" required value={localSearchData.email} onChange={(e) => setLocalSearchData({...localSearchData, email: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-black" />
+                                                <input type="text" placeholder="Nom Complet" required value={localSearchData.name} onChange={(e) => setLocalSearchData({...localSearchData, name: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" />
+                                                <input type="email" placeholder="Adresse Email" required value={localSearchData.email} onChange={(e) => setLocalSearchData({...localSearchData, email: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" />
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
-                                                <input type="tel" placeholder="Numéro de Téléphone" required value={localSearchData.telephone} onChange={(e) => setLocalSearchData({...localSearchData, telephone: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-black" />
-                                                <input type="text" placeholder="CIN" required value={localSearchData.cin} onChange={(e) => setLocalSearchData({...localSearchData, cin: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-black" />
+                                                <input type="tel" placeholder="Numéro de Téléphone" required value={localSearchData.telephone} onChange={(e) => setLocalSearchData({...localSearchData, telephone: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" />
+                                                <input type="text" placeholder="CIN" required value={localSearchData.cin} onChange={(e) => setLocalSearchData({...localSearchData, cin: e.target.value})} className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" />
                                             </div>
                                         </div>
                                     )}
@@ -633,10 +633,10 @@ export default function Catalog() {
                                             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Détails d'Adresse Personnalisée</p>
                                             <div className="space-y-4">
                                                 {localSearchData.lieu_depart === "Autre emplacement" && (
-                                                    <input type="text" placeholder="Adresse complète de prise en charge..." className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-black" value={localSearchData.lieu_depart_autre} onChange={(e) => setLocalSearchData({...localSearchData, lieu_depart_autre: e.target.value})} />
+                                                    <input type="text" placeholder="Adresse complète de prise en charge..." className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" value={localSearchData.lieu_depart_autre} onChange={(e) => setLocalSearchData({...localSearchData, lieu_depart_autre: e.target.value})} />
                                                 )}
                                                 {localSearchData.lieu_arrivee === "Autre emplacement" && (
-                                                    <input type="text" placeholder="Adresse complète de restitution..." className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-black" value={localSearchData.lieu_arrivee_autre} onChange={(e) => setLocalSearchData({...localSearchData, lieu_arrivee_autre: e.target.value})} />
+                                                    <input type="text" placeholder="Adresse complète de restitution..." className="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-sm font-medium outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" value={localSearchData.lieu_arrivee_autre} onChange={(e) => setLocalSearchData({...localSearchData, lieu_arrivee_autre: e.target.value})} />
                                                 )}
                                             </div>
                                         </div>
@@ -645,11 +645,11 @@ export default function Catalog() {
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-1.5">
                                             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">Début</label>
-                                            <input type="datetime-local" value={localSearchData.date_debut} onChange={(e) => setLocalSearchData({...localSearchData, date_debut: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold outline-none focus:border-black" />
+                                            <input type="datetime-local" value={localSearchData.date_debut} onChange={(e) => setLocalSearchData({...localSearchData, date_debut: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" />
                                         </div>
                                         <div className="space-y-1.5">
                                             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest pl-1">Fin</label>
-                                            <input type="datetime-local" value={localSearchData.date_fin} onChange={(e) => setLocalSearchData({...localSearchData, date_fin: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold outline-none focus:border-black" />
+                                            <input type="datetime-local" value={localSearchData.date_fin} onChange={(e) => setLocalSearchData({...localSearchData, date_fin: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-2xl py-3 px-4 text-sm font-bold outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet input-focus-glow" />
                                         </div>
                                     </div>
                                     
@@ -675,7 +675,7 @@ export default function Catalog() {
                                 <button 
                                     onClick={() => setModalStep('summary')}
                                     disabled={isMissingDetails}
-                                    className="w-full py-5 bg-black text-white font-black uppercase tracking-widest text-xs rounded-2xl shadow-xl hover:shadow-black/20 hover:-translate-y-1 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center gap-3"
+                                    className="w-full py-5 bg-gradient-to-r from-brand-violet to-brand-cyan text-white font-black uppercase tracking-widest text-xs rounded-2xl shadow-xl shadow-brand-violet/25 hover:shadow-brand-violet/40 hover:-translate-y-1 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center justify-center gap-3 active:scale-95"
                                 >
                                     Passer au Récapitulatif
                                     <span className="material-symbols-outlined text-lg">arrow_forward</span>
@@ -723,7 +723,7 @@ export default function Catalog() {
                                         <button 
                                             onClick={handleReservation}
                                             disabled={reservationLoading}
-                                            className="py-4 bg-black text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-xl hover:shadow-black/20 hover:-translate-y-1 transition-all flex items-center justify-center gap-2"
+                                            className="py-4 bg-gradient-to-r from-brand-violet to-brand-cyan text-white font-black uppercase tracking-widest text-[11px] rounded-2xl shadow-xl shadow-brand-violet/25 hover:shadow-brand-violet/40 hover:-translate-y-1 transition-all flex items-center justify-center gap-2 active:scale-95"
                                         >
                                             {reservationLoading ? "Traitement..." : "Confirmer et Payer"}
                                         </button>
@@ -736,5 +736,18 @@ export default function Catalog() {
                 </div>
             )}
         </div>
+    );
+}
+
+export default function Catalog() {
+    return (
+        <Suspense fallback={
+            <div className="flex-1 px-6 md:px-20 py-20 max-w-7xl mx-auto w-full text-center">
+                <div className="animate-spin h-10 w-10 border-4 border-brand-violet border-t-transparent rounded-full mx-auto mb-4"></div>
+                <p className="text-gray-400 font-medium">Chargement de la collection...</p>
+            </div>
+        }>
+            <CatalogContent />
+        </Suspense>
     );
 }
